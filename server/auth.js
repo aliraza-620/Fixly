@@ -21,7 +21,7 @@ export function setSession(res, user) {
 }
 
 export function clearSession(res) {
-  res.clearCookie(COOKIE, { path: '/' });
+  res.clearCookie(COOKIE, { httpOnly: true, sameSite: 'lax', secure: IS_PROD, path: '/' });
 }
 
 // Attach req.user if a valid session cookie exists (always loads fresh from DB)

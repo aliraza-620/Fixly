@@ -1,7 +1,7 @@
 import express from 'express';
 import helmet from 'helmet';
 import cookieParser from 'cookie-parser';
-import { PUBLIC_DIR, IS_PROD } from './config.js';
+import { PUBLIC_DIR, IS_PROD, IS_VERCEL } from './config.js';
 import { loadUser, HttpError } from './auth.js';
 import { seedIfEmpty } from './seed.js';
 import authRoutes from './routes/auth.js';
@@ -13,6 +13,7 @@ seedIfEmpty();
 
 const app = express();
 app.disable('x-powered-by');
+if (IS_PROD || IS_VERCEL) app.set('trust proxy', 1);
 app.use(helmet({
   contentSecurityPolicy: {
     useDefaults: true,

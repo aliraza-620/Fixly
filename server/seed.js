@@ -4,8 +4,7 @@ import { SERVICE_ICONS } from './config.js';
 
 export const DEMO = {
   admin:    { email: 'admin@fixly.pk',    password: 'Admin@12345' },
-  customer: { email: 'customer@fixly.pk', password: 'Custom
-    er@123' },
+  customer: { email: 'customer@fixly.pk', password: 'Customer@123' },
   provider: { email: 'ahmed.ali@fixly.pk', password: 'Provider@123' },
 };
 

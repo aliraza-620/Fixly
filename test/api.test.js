@@ -10,6 +10,7 @@ process.env.DB_PATH = path.join(tmp, 'test.db');
 process.env.NODE_ENV = 'test';
 process.env.JWT_SECRET = 'test-secret';
 
+const { default: db } = await import('../server/db.js');
 const { default: app } = await import('../server/app.js');
 let server, base;
 
@@ -17,7 +18,7 @@ before(async () => {
   await new Promise(r => { server = app.listen(0, r); });
   base = `http://127.0.0.1:${server.address().port}`;
 });
-after(() => { server.close(); fs.rmSync(tmp, { recursive: true, force: true }); });
+after(() => { server.close(); db.close(); fs.rmSync(tmp, { recursive: true, force: true }); });
 
 // tiny client that keeps cookies
 function client() {

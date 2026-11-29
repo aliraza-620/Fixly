@@ -7,7 +7,7 @@ const state = { user: null, providers: [], timeSlots: [] };
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) =>
     ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const pkr = (n) => 'PKR ' + Number(n).toLocaleString('en-PK');
-const todayISO = () => new Date().toLocaleDateString('en-CA');
+const todayISO = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Karachi' });
 
 let toastTimer;
 function toast(msg, type = 'ok') {
@@ -47,25 +47,29 @@ dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
 
 function formError(id, msg) { const el = $(id); el.textContent = msg; el.hidden = false; }
 
-$('loginForm').addEventListener('submit', async (e) => {
-    e.preventDefault();
+async function submitAuthForm(form, errorId, run) {
+    const btn = form.querySelector('button[type="submit"]');
+    btn.disabled = true;
     try {
-        const { user } = await api.login({ email: $('loginEmail').value, password: $('loginPassword').value });
+        const { user } = await run();
         await afterAuth(user);
-        e.target.reset();
-    } catch (err) { formError('loginError', err.message); }
+        form.reset();
+    } catch (err) { formError(errorId, err.message); }
+    finally { btn.disabled = false; }
+}
+
+$('loginForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    submitAuthForm(e.target, 'loginError', () =>
+        api.login({ email: $('loginEmail').value, password: $('loginPassword').value }));
 });
 
-$('registerForm').addEventListener('submit', async (e) => {
+$('registerForm').addEventListener('submit', (e) => {
     e.preventDefault();
-    try {
-        const { user } = await api.register({
-            name: $('regName').value, email: $('regEmail').value,
-            phone: $('regPhone').value, password: $('regPassword').value,
-        });
-        await afterAuth(user);
-        e.target.reset();
-    } catch (err) { formError('registerError', err.message); }
+    submitAuthForm(e.target, 'registerError', () => api.register({
+        name: $('regName').value, email: $('regEmail').value,
+        phone: $('regPhone').value, password: $('regPassword').value,
+    }));
 });
 
 async function afterAuth(user) {

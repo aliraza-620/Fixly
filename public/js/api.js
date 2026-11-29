@@ -9,7 +9,7 @@ async function request(method, url, body) {
     let data = {};
     try { data = await res.json(); } catch { /* empty body */ }
     if (!res.ok) {
-        const err = new Error(data.error || 'Request failed.');
+        const err = new Error(data.error || `Request failed (${res.status}).`);
         err.status = res.status;
         throw err;
     }
